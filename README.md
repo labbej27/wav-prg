@@ -27,6 +27,15 @@ dossier entier et lancer `wavprg.exe`. Les DLL et le dossier `loaders` doivent
 rester à côté. Le programme n'est pas signé : si SmartScreen l'arrête,
 « Informations complémentaires » puis « Exécuter quand même ».
 
+## Mac : installation
+
+Télécharger `WAV-PRG-macOS-arm64.zip` (Mac Apple Silicon, macOS 13 ou plus
+récent) dans les [Releases](https://github.com/labbej27/wav-prg/releases) et
+glisser `WAV-PRG.app` dans Applications. L'application n'est pas notariée :
+au premier lancement, clic droit puis « Ouvrir » ; si macOS la dit
+endommagée : `xattr -dr com.apple.quarantine /Applications/WAV-PRG.app`.
+Testée sur un vrai Commodore 64, en WAV joué depuis le Mac.
+
 ## Windows : compilation
 
 Depuis Linux (testé sous Debian 13), avec MinGW-w64, cmake, curl et zip :
@@ -87,8 +96,9 @@ This repository packages Fabrizio Gennari's
 today's systems: a **64-bit Windows 10/11 build** of the original Windows GUI
 (with sound card support through PortAudio and all 50 turbo loaders, plus the
 `prg2wav`/`wav2prg` command-line tools), and a small **macOS SwiftUI app**
-around `prg2wav`. Download `WAV-PRG-win64.zip` from the Releases page, unzip
-the whole folder and run `wavprg.exe`. To build it from Linux:
+around `prg2wav` (Apple Silicon, tested on a real C64). Download
+`WAV-PRG-win64.zip` or `WAV-PRG-macOS-arm64.zip` from the Releases page; on
+Windows, unzip the whole folder and run `wavprg.exe`. To build it from Linux:
 `git clone --recurse-submodules …`, then `make windows`; `make test` runs a
 PRG → WAV → PRG round trip. All conversion work is Fabrizio Gennari's;
 `wavshim` is a minimal WAV-only stand-in for Audio File Library.
