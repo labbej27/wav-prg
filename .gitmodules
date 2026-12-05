@@ -1,0 +1,15 @@
+[submodule "audiofile"]
+	path = audiofile
+	url = https://github.com/fabzzap/audiofile.git
+[submodule "wav-prg"]
+	path = wav-prg
+	url = https://github.com/fabzzap/wav-prg.git
+[submodule "audiotap"]
+	path = audiotap
+	url = https://github.com/fabzzap/audiotap.git
+[submodule "libaudiotap"]
+	path = libaudiotap
+	url = https://github.com/fabzzap/libaudiotap.git
+[submodule "libtap"]
+	path = libtap
+	url = https://github.com/fabzzap/libtap.git
