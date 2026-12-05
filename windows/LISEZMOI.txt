@@ -1,0 +1,47 @@
+WAV-PRG pour Windows 10 et 11 (64 bits)
+=======================================
+
+WAV-PRG convertit les cassettes Commodore (C64, VIC-20, C16/Plus4) dans les
+deux sens :
+
+  - PRG -> WAV/TAP : un programme .prg ou .t64 devient un fichier audio .wav
+    (ou .tap) à jouer dans l'interface cassette d'un Commodore, ou directement
+    sur la sortie son du PC ;
+  - WAV/TAP -> PRG : un enregistrement de cassette (fichier .wav ou .tap, ou
+    l'entrée son du PC) redevient des fichiers .prg ou .t64. Une cinquantaine
+    de formats turbo sont reconnus (Turbo Tape, Novaload, Freeload...).
+
+Utilisation : décompresser le dossier entier, puis lancer wavprg.exe. Les DLL
+et le dossier « loaders » doivent rester à côté de wavprg.exe.
+prg2wav.exe et wav2prg.exe font la même chose en ligne de commande
+(option -h pour l'aide).
+
+Windows peut afficher « Windows a protégé votre ordinateur » au premier
+lancement, car le programme n'est pas signé : « Informations
+complémentaires », puis « Exécuter quand même ».
+
+WAV-PRG est l'oeuvre de Fabrizio Gennari (github.com/fabzzap/wav-prg).
+Cette version 64 bits a été compilée par LABBEJ27 ; la lecture et l'écriture
+des WAV passent par wavshim (libaudiofile-1.dll), la carte son par PortAudio.
+Sources et versions exactes : licences/SOURCES.txt,
+https://github.com/labbej27/wav-prg
+
+Licences : WAV-PRG GPL 2 (licences/GPL-2.txt) ; Audiotap, libtap et wavshim
+LGPL 2.1 (licences/LGPL-2.1.txt) ; PortAudio (licences/PortAudio.txt).
+
+
+WAV-PRG for Windows 10 and 11 (64-bit)
+======================================
+
+WAV-PRG converts Commodore tapes (C64, VIC-20, C16/Plus4) both ways:
+PRG/T64 to WAV/TAP (to play into a Commodore tape interface, or straight
+through the PC sound output), and WAV/TAP or the PC sound input back to
+PRG/T64, with about fifty turbo loaders recognised.
+
+Unzip the whole folder and run wavprg.exe; keep the DLLs and the "loaders"
+folder next to it. prg2wav.exe and wav2prg.exe are the command-line tools.
+If Windows SmartScreen warns about an unsigned program, choose "More info",
+then "Run anyway".
+
+WAV-PRG is by Fabrizio Gennari. 64-bit build by LABBEJ27.
+Source code: https://github.com/labbej27/wav-prg

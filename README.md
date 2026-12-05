@@ -1,42 +1,96 @@
-# WAV-PRG pour Mac
+# WAV-PRG pour Windows 11 64 bits et macOS
 
-Petite application macOS (13 Ventura ou plus récent) qui convertit des
-programmes Commodore `.prg` en fichiers `.wav` (ou `.tap`), à jouer dans
-l'interface cassette d'un Commodore 64 ou d'un VIC-20, et qui peut lire le
-WAV directement sur la sortie audio du Mac.
+*WAV-PRG for 64-bit Windows 10/11 and macOS — English below.*
 
-C'est une interface graphique SwiftUI autour de `prg2wav`, l'outil de
-[WAV-PRG](https://github.com/fabzzap/wav-prg) de Fabrizio Gennari. Tout le
-travail de conversion est le sien.
+[WAV-PRG](https://github.com/fabzzap/wav-prg), de Fabrizio Gennari, convertit
+les cassettes Commodore (C64, VIC-20, C16/Plus4) dans les deux sens :
 
-Machines proposées : Commodore 64 PAL et NTSC, VIC-20 PAL et NTSC.
+- **PRG → WAV/TAP** : un programme `.prg` ou `.t64` devient un fichier audio
+  à jouer dans l'interface cassette d'un Commodore, ou directement sur la
+  sortie son de l'ordinateur ;
+- **WAV/TAP → PRG** : un enregistrement de cassette (fichier ou entrée son)
+  redevient des fichiers `.prg`/`.t64`, avec une cinquantaine de formats
+  turbo reconnus (Turbo Tape, Novaload, Freeload…).
 
-## Contenu du dépôt
+Ce dépôt en fournit deux versions récentes :
 
-| Dossier | Rôle |
+| | Contenu |
 |---|---|
-| `app/WavPrgApp.swift` | l'interface : liste de fichiers, conversion, lecture |
-| `wavshim/wavshim.c` | remplace `libaudiofile.1.dylib` : le sous-ensemble WAV PCM de l'API d'Audio File Library dont Audiotap a besoin (19 fonctions), car la bibliothèque complète n'est pas dans Homebrew |
-| `wav-prg`, `audiotap`, `libaudiotap`, `libtap`, `audiofile` | sous-modules : les projets d'origine de Fabrizio Gennari, sans modification |
+| **Windows 10/11 64 bits** | l'interface Windows d'origine de WAV-PRG, compilée en 64 bits avec la lecture/écriture des WAV, la carte son (PortAudio) et les 50 loaders ; plus `prg2wav.exe` et `wav2prg.exe` en ligne de commande |
+| **macOS 13+** | une petite application SwiftUI autour de `prg2wav` (PRG → WAV, lecture directe sur la sortie son) |
 
-Récupérer les sous-modules :
+## Windows : installation
+
+Télécharger `WAV-PRG-win64.zip` dans les
+[Releases](https://github.com/labbej27/wav-prg/releases), décompresser le
+dossier entier et lancer `wavprg.exe`. Les DLL et le dossier `loaders` doivent
+rester à côté. Le programme n'est pas signé : si SmartScreen l'arrête,
+« Informations complémentaires » puis « Exécuter quand même ».
+
+## Windows : compilation
+
+Depuis Linux (testé sous Debian 13), avec MinGW-w64, cmake, curl et zip :
 
 ```sh
-git clone --recurse-submodules https://github.com/labbej27/wav-prg-mac.git
+git clone --recurse-submodules https://github.com/labbej27/wav-prg.git
+cd wav-prg
+make windows     # → ~/.cache/wav-prg/WAV-PRG-win64.zip
+make test        # aller-retour PRG → WAV → PRG (normal et turbo) sous Linux
 ```
 
-## Assemblage
+`windows/build.sh` copie les sources des sous-modules hors du dépôt, puis
+construit :
 
-L'application (`WAV-PRG.app`) range dans `Contents/Resources/bin` le
-programme `prg2wav` et les bibliothèques `libaudiotap.dylib`,
-`libtapencoder.so`, `libtapdecoder.so` et `libaudiofile.1.dylib` (construite à
-partir de `wavshim/wavshim.c`). L'interface lance `prg2wav` depuis ce dossier.
+- `tapencoder.dll`, `tapdecoder.dll` (libtap) ;
+- `audiotap.dll` (libaudiotap), dans sa variante `LoadLibrary` : la variante
+  « delay-load » dépend de la gestion d'exceptions 32 bits de MinGW et ne
+  compile pas en 64 bits ;
+- `libaudiofile-1.dll` à partir de `wavshim/wavshim.c` (voir plus bas) ;
+- `libportaudio-2.dll` : PortAudio 19.7.0, téléchargé et vérifié (SHA-256),
+  avec WASAPI, WDM-KS, DirectSound et MME ;
+- `wavprg.exe`, `prg2wav.exe`, `wav2prg.exe` et les loaders de WAV-PRG.
+
+Deux ajouts sont liés à `wavprg.exe` sans modifier le code d'origine :
+`windows/init_controles.c` (enregistre les contrôles communs que l'interface
+utilise sans les initialiser) et `windows/wavprg.manifest` (contrôles
+Windows modernes, affichage net en haute résolution).
+
+## wavshim
+
+Audiotap lit et écrit les fichiers audio avec Audio File Library, qu'il
+charge à la demande. `wavshim/wavshim.c` en est un remplaçant réduit aux
+fichiers WAV PCM (les 19 fonctions dont Audiotap a besoin) : 8 bits non
+signé ou 16/24/32 bits signé, mono ou multicanal. Il sert de
+`libaudiofile-1.dll` sous Windows et de `libaudiofile.1.dylib` sous macOS.
+
+## macOS
+
+`mac/WavPrgApp.swift` est l'interface. L'application (`WAV-PRG.app`) range
+dans `Contents/Resources/bin` le programme `prg2wav` et les bibliothèques
+`libaudiotap.dylib`, `libtapencoder.so`, `libtapdecoder.so` et
+`libaudiofile.1.dylib` (construite à partir de `wavshim/wavshim.c`).
 
 ## Licences
 
-- Interface (`app/`) : GPL 2 ou ultérieure, comme WAV-PRG ; voir `LICENSE`.
-- `wavshim/` : LGPL 2.1 ou ultérieure, comme libaudiotap ; voir
+- WAV-PRG et les ajouts de ce dépôt (`mac/`, `windows/`) : GPL 2 ou
+  ultérieure, voir `LICENSE`.
+- `wavshim/` : LGPL 2.1 ou ultérieure, comme libaudiotap, voir
   `wavshim/COPYING.LGPL`.
-- Les sous-modules gardent leurs propres licences.
+- Les sous-modules (`wav-prg`, `audiotap`, `libaudiotap`, `libtap`,
+  `audiofile`) gardent leurs licences ; PortAudio a la sienne (fournie dans
+  le zip).
+
+## English
+
+This repository packages Fabrizio Gennari's
+[WAV-PRG](https://github.com/fabzzap/wav-prg) Commodore tape converter for
+today's systems: a **64-bit Windows 10/11 build** of the original Windows GUI
+(with sound card support through PortAudio and all 50 turbo loaders, plus the
+`prg2wav`/`wav2prg` command-line tools), and a small **macOS SwiftUI app**
+around `prg2wav`. Download `WAV-PRG-win64.zip` from the Releases page, unzip
+the whole folder and run `wavprg.exe`. To build it from Linux:
+`git clone --recurse-submodules …`, then `make windows`; `make test` runs a
+PRG → WAV → PRG round trip. All conversion work is Fabrizio Gennari's;
+`wavshim` is a minimal WAV-only stand-in for Audio File Library.
 
 (c) 2026 LABBEJ27
